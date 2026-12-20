@@ -86,7 +86,11 @@ nd('v14','Valise 2 semaines','valises','l','🧳',0,20,0,VA('\n#LINGE\nPrévoir 
 
 let S=null;try{S=JSON.parse(localStorage.getItem('epine'))}catch(e){}
 S=S||{n:seed(),j:{},e:{},sc:'Minuteur Épine'};
-const save=()=>{try{localStorage.setItem('epine',JSON.stringify(S))}catch(e){toast('Stockage plein')}};
+let hs={},ho='',base=0,dirty=!!localStorage.getItem('epine-d'),sy,sst='';
+const sig=n=>JSON.stringify([n.it,n.t,n.e,n.p,n.k,n.m,n.d,n.pin,n.r]);
+function touch(){const t=Date.now(),o=S.n.map(n=>n.id).join();let ch=o!==ho;ho=o;S.n.forEach(n=>{const h=sig(n);if(hs[n.id]!==h){hs[n.id]=h;if(base){n.u=t;ch=1}}});if(base&&ch)S.ts=t;base=1}
+const persist=()=>{try{localStorage.setItem('epine',JSON.stringify(S))}catch(e){toast('Stockage plein')}};
+const save=()=>{touch();persist();dirty=1;localStorage.setItem('epine-d','1');if(sk()){clearTimeout(sy);sy=setTimeout(()=>sync(),2500)}};
 S.n.forEach(n=>{if(n.d&&n.r!=today()){n.it.forEach(i=>i.d=0);n.r=today()}});save();
 const N=id=>S.n.find(x=>x.id==id),kids=p=>S.n.filter(x=>x.p==p),root=n=>n.p?root(N(n.p)):n,col=n=>COL[(root(n).c||0)%COL.length];
 if(!(S.v>=2)){S.v=2;const p=S.n.find(x=>x.id=='petit');if(p&&p.k=='l'&&!p.it.length){p.k='t';p.c=0;S.n.splice(S.n.indexOf(p)+1,0,...seed().filter(x=>x.p=='petit'))}save()}
@@ -139,17 +143,17 @@ o+=n.it.map((i,x)=>vis[x]?rw(i,x,i.k):'').join('')+(nf&&!na?'<div style="text-al
 return o+`<div class="it"><input id="add" placeholder="+ Ajouter" enterkeyhint="done"></div><button class="fab" data-a="clk" data-m="${n.m}">⏱</button>`}
 function jv(){const e=S.j[jd]||{},[y,m]=jm.split('-').map(Number),f=new Date(y,m-1,1),off=(f.getDay()+6)%7,nb=new Date(y,m,0).getDate();let c='';for(let i=0;i<off;i++)c+='<i></i>';for(let d=1;d<=nb;d++){const k=jm+'-'+pad(d);c+=`<button class="${S.j[k]&&S.j[k].a?'has':''} ${k==jd?'sel':''}" data-a="jd" data-d="${k}">${d}<div>${dd(k,'en')}${dd(k,'pa')}</div></button>`}
 return `<div class="top"><h1>Journal</h1></div><div class="q" style="cursor:default"><small>${jd}</small>${esc(qOf(jd))}</div><textarea id="ja" placeholder="Écris librement…">${esc(e.a||'')}</textarea><div class="bar"><button class="pill" data-a="exp">Exporter .txt</button><button class="pill" data-a="cpy">Copier tout</button><button class="pill" data-a="viz">États (image)</button><button class="pill" data-a="oq">🎲 Autre question</button></div><div class="top" style="margin-top:14px"><button class="ib" data-a="mo" data-d="-1">‹</button><h1 style="text-align:center;font-size:1.05rem">${f.toLocaleDateString('fr-FR',{month:'long',year:'numeric'})}</h1><button class="ib" data-a="mo" data-d="1">›</button></div><div class="cal">${c}</div>`}
-function sv(){return `<div class="top"><h1>Réglages</h1></div><label>Taille du texte<input type="range" id="fs" min="85" max="140" step="5" value="${S.fs||100}" style="width:100%"></label><label>Nom du raccourci iPhone (minuteur)<input class="fld" id="sc" value="${esc(S.sc)}"></label><div class="bar"><button class="pill" data-a="bk">Sauvegarder (Drive)</button><label class="pill">Restaurer<input type="file" id="rs" accept=".json" hidden></label></div><p style="color:var(--mu);font-size:.9rem">Android : le minuteur démarre directement dans Horloge. iPhone : crée un raccourci nommé « ${esc(S.sc)} » (Raccourcis → « Démarrer le minuteur » avec l'entrée du raccourci en minutes).</p>`}
+function sv(){return `<div class="top"><h1>Réglages</h1></div><b>Synchronisation</b><label>Code de synchronisation (identique sur chaque appareil)<input class="fld" id="sk" type="password" autocomplete="off" value="${esc(sk())}"></label><div class="bar"><button class="pill" data-a="syn">Synchroniser maintenant</button></div><p id="sst" style="color:var(--mu);font-size:.9rem">${esc(sst)}</p><hr><label>Taille du texte<input type="range" id="fs" min="85" max="140" step="5" value="${S.fs||100}" style="width:100%"></label><label>Nom du raccourci iPhone (minuteur)<input class="fld" id="sc" value="${esc(S.sc)}"></label><div class="bar"><button class="pill" data-a="bk">Sauvegarder (Drive)</button><label class="pill">Restaurer<input type="file" id="rs" accept=".json" hidden></label></div><p style="color:var(--mu);font-size:.9rem">Android : le minuteur démarre directement dans Horloge. iPhone : crée un raccourci nommé « ${esc(S.sc)} » (Raccourcis → « Démarrer le minuteur » avec l'entrée du raccourci en minutes).</p>`}
 function mk(p){const t=prompt('Nom ?');if(!t)return;const l=confirm('OK = liste à cocher\nAnnuler = tuile (dossier)');S.n.push({id:uid(),t,p,k:l?'l':'t',e:l?'☑️':'📁',c:p?0:S.n.filter(x=>!x.p).length,m:15,d:0,r:'',it:[]});u()}
 function mv(id,d){const n=N(id),s=kids(n.p),o=s[s.indexOf(n)+d];if(!o)return;const a=S.n.indexOf(n),b=S.n.indexOf(o);[S.n[a],S.n[b]]=[S.n[b],S.n[a]];u()}
-function del(id){if(!confirm('Supprimer ?'))return;const p=N(id).p;S.n=S.n.filter(x=>!desc(x,id));if(hash()==id){save();go(p)}else u()}
+function del(id){if(!confirm('Supprimer ?'))return;const p=N(id).p;S.x=S.x||{};S.n.filter(x=>desc(x,id)).forEach(x=>S.x[x.id]=Date.now());S.n=S.n.filter(x=>!desc(x,id));if(hash()==id){save();go(p)}else u()}
 $('#app').onclick=e=>{const b=e.target.closest('[data-a]');if(!b)return;const D=b.dataset,a=D.a,n=N(hash()),x=+D.x;
 if(a=='tg')n.it[x].d^=1;
 else if(a=='go')return D.g=='_bk'?backup():go(D.g);
 else if(a=='clk')return clock(+D.m);
 else if(a=='clr'){const id=n.id,o=n.it.map(i=>i.d);if(!o.some(Boolean))return;n.it.forEach(i=>i.d=0);toast('Liste décochée','Annuler',()=>{N(id).it.forEach((i,k)=>i.d=o[k]);u()})}
 else if(a=='ed')return(ed=!ed,r());
-else if(a=='st')S.e[today()]={...S.e[today()],[D.k]:D.v};
+else if(a=='st')S.e[today()]={...S.e[today()],[D.k]:D.v,u:Date.now()};
 else if(a=='new')return mk(D.p);
 else if(a=='mv')return mv(D.id,+D.d);
 else if(a=='del')return del(D.id);
@@ -161,15 +165,17 @@ else if(a=='mo'){jm=ds(new Date(+jm.slice(0,4),+jm.slice(5)-1+ +D.d,1)).slice(0,
 else if(a=='exp')return dl('epine-journal.txt',txt(),'text/plain');
 else if(a=='cpy')return navigator.clipboard.writeText(txt()).then(()=>toast('Copié'));
 else if(a=='bk')return backup();
+else if(a=='syn')return sync(true);
 else if(a=='viz')return viz();
 else if(a=='oq'){if(S.j[jd]&&S.j[jd].a){toast('Tu as déjà répondu à celle-ci');return}const c=ALL.indexOf(qOf(jd));let i;do{i=Math.floor(Math.random()*ALL.length)}while(i==c);(S.qo=S.qo||{})[jd]=i}
 else return;
 u()};
 $('#app').onchange=e=>{const t=e.target,a=t.dataset.a,n=N(hash());
-if(t.id=='rs'){const f=t.files[0];if(f)f.text().then(s=>{try{S=JSON.parse(s);save();toast('Restauré');go('')}catch(x){toast('Fichier invalide')}});return}
+if(t.id=='sk'){sync(true);return}
+if(t.id=='rs'){const f=t.files[0];if(f)f.text().then(s=>{try{S=JSON.parse(s);const t0=Date.now();S.n.forEach(n=>n.u=t0);S.ts=t0;save();toast('Restauré');go('')}catch(x){toast('Fichier invalide')}});return}
 if(a=='ren')N(t.dataset.id).t=t.value;else if(a=='mvit'){const d=N(t.value);if(d){d.it.push(n.it.splice(+t.dataset.x,1)[0]);u()}return}else if(a=='nm')n.t=t.value;else if(a=='emo')N(t.dataset.id||hash()).e=t.value.trim();else if(a=='par')n.p=t.value;else if(a=='tm')n.m=+t.value||0;else if(a=='dl')n.d=t.checked?1:0;else if(a=='pin')n.pin=t.checked?1:0;else if(a=='txt')n.it[+t.dataset.x].t=t.value;save()};
-$('#app').oninput=e=>{const t=e.target;if(t.tagName=='TEXTAREA'&&t.dataset.a=='txt')sz(t);if(t.id=='fs'){S.fs=+t.value;document.documentElement.style.setProperty('--fs',S.fs/100);save()}
-if(t.id=='sq'){const q=nz(t.value.trim());$('#res').innerHTML=q?S.n.filter(x=>nz(x.t).includes(q)).slice(0,12).map(x=>`<button class="q" style="padding:10px 14px;margin-bottom:6px" onclick="go('${x.id}')">${x.e||'📁'} ${esc(x.t)}${x.p&&N(x.p)?`<span style="color:var(--mu);font-size:.85rem"> · ${esc(N(x.p).t)}</span>`:''}</button>`).join('')||'<p style="color:var(--mu)">Rien trouvé</p>':''}if(t.id=='ja'){S.j[jd]=t.value?{q:qOf(jd),a:t.value}:undefined;if(!t.value)delete S.j[jd];save()}if(t.id=='sc'){S.sc=t.value;save()}};
+$('#app').oninput=e=>{const t=e.target;if(t.tagName=='TEXTAREA'&&t.dataset.a=='txt')sz(t);if(t.id=='sk')localStorage.setItem('epine-sk',t.value.trim());if(t.id=='fs'){S.fs=+t.value;document.documentElement.style.setProperty('--fs',S.fs/100);save()}
+if(t.id=='sq'){const q=nz(t.value.trim());$('#res').innerHTML=q?S.n.filter(x=>nz(x.t).includes(q)).slice(0,12).map(x=>`<button class="q" style="padding:10px 14px;margin-bottom:6px" onclick="go('${x.id}')">${x.e||'📁'} ${esc(x.t)}${x.p&&N(x.p)?`<span style="color:var(--mu);font-size:.85rem"> · ${esc(N(x.p).t)}</span>`:''}</button>`).join('')||'<p style="color:var(--mu)">Rien trouvé</p>':''}if(t.id=='ja'){S.j[jd]={q:qOf(jd),a:t.value,u:Date.now()};save()}if(t.id=='sc'){S.sc=t.value;save()}};
 $('#app').onkeydown=e=>{const t=e.target;if(t.id=='cap'&&e.key=='Enter'&&t.value.trim()){inbox().it.push({i:uid(),t:t.value.trim(),k:'i',d:0,go:''});t.value='';save();toast('Noté dans « À ranger »');return}if(t.id=='add'&&e.key=='Enter'&&t.value.trim()){N(hash()).it.push({i:uid(),t:t.value.trim(),k:'i',d:0,go:''});u();$('#add').focus()}};
 addEventListener('hashchange',()=>{ed=0;r();scrollTo(0,0)});
 $('#back').onclick=()=>{const h=hash();go(h=='j'||h=='set'?'':(N(h)?N(h).p:''))};
@@ -179,7 +185,32 @@ $('#app').addEventListener('pointerdown',e=>{const h=e.target.closest('.dh');if(
 addEventListener('pointermove',e=>{if(!dg)return;dg.row.style.transform='translateY('+(e.clientY-dg.y0)+'px)';let t=dg.rc.findIndex(([a,b])=>e.clientY>=a&&e.clientY<b);if(t<0)t=e.clientY<dg.rc[0][0]?0:dg.rows.length-1;dg.to=t;dg.rows.forEach(r=>{r.style.borderTop=r.style.borderBottom=''});const c='3px solid #6f9a4a';if(t<dg.from)dg.rows[t].style.borderTop=c;else if(t>dg.from)dg.rows[t].style.borderBottom=c});
 const dend=ok=>{if(!dg)return;const d=dg;dg=null;if(!ok||d.to==d.from)return r();if(d.rk=='i'){const n=N(hash());n.it.splice(d.to,0,n.it.splice(d.from,1)[0])}else{const p=N(hash())?hash():'',k=kids(p),a=k[d.from],b=k[d.to];S.n.splice(S.n.indexOf(a),1);const bi=S.n.indexOf(b);S.n.splice(d.to>d.from?bi+1:bi,0,a)}u()};
 addEventListener('pointerup',()=>dend(1));addEventListener('pointercancel',()=>dend(0));
-r();
+let _k=null,busy=0;
+function sk(){return localStorage.getItem('epine-sk')||''}
+function stat(m){sst=m;const e=$('#sst');if(e)e.textContent=m}
+async function ck(){const s=sk();if(_k&&_k[0]==s)return _k[1];const m=await crypto.subtle.importKey('raw',new TextEncoder().encode(s),'PBKDF2',false,['deriveKey']),k=await crypto.subtle.deriveKey({name:'PBKDF2',salt:new TextEncoder().encode('epine-sync'),iterations:100000,hash:'SHA-256'},m,{name:'AES-GCM',length:256},false,['encrypt','decrypt']);_k=[s,k];return k}
+const b64=b=>{let t='';new Uint8Array(b).forEach(x=>t+=String.fromCharCode(x));return btoa(t)},ub=t=>Uint8Array.from(atob(t),c=>c.charCodeAt(0));
+async function enc(o){const iv=crypto.getRandomValues(new Uint8Array(12));return b64(iv)+'.'+b64(await crypto.subtle.encrypt({name:'AES-GCM',iv},await ck(),new TextEncoder().encode(JSON.stringify(o))))}
+async function dec(t){const[a,b]=t.split('.');return JSON.parse(new TextDecoder().decode(await crypto.subtle.decrypt({name:'AES-GCM',iv:ub(a)},await ck(),ub(b))))}
+function rehash(){hs={};S.n.forEach(n=>hs[n.id]=sig(n));ho=S.n.map(n=>n.id).join()}
+function merge(R){const x={...(S.x||{})};for(const k in R.x||{})x[k]=Math.max(R.x[k],x[k]||0);
+const m=new Map(S.n.map(n=>[n.id,n]));(R.n||[]).forEach(n=>{const l=m.get(n.id);if(!l||(n.u||0)>(l.u||0))m.set(n.id,n)});
+const ord=(R.ts||0)>(S.ts||0)?(R.n||[]):S.n,ids=[...new Set([...ord,...S.n,...(R.n||[])].map(n=>n.id))];
+S.n=ids.filter(id=>m.has(id)&&!(x[id]>(m.get(id).u||0))).map(id=>m.get(id));S.x=x;
+['j','e'].forEach(k=>{const a=S[k]||{},b=R[k]||{};for(const d in b)if(!a[d]||(b[d].u||0)>(a[d].u||0))a[d]=b[d];S[k]=a});
+S.qo={...(R.qo||{}),...(S.qo||{})};S.ts=Math.max(S.ts||0,R.ts||0);rehash();persist();
+if(!/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName))r()}
+async function api(m,b){const r=await fetch('/api/sync',{method:m,cache:'no-store',headers:{'x-key':sk(),'content-type':'application/json'},body:b?JSON.stringify(b):undefined});return{s:r.status,d:await r.json().catch(()=>({}))}}
+async function sync(man){if(!sk()||busy)return;if(!navigator.onLine){stat('Hors ligne');return}busy=1;stat('Synchronisation…');
+try{for(let i=0;i<3;i++){const g=await api('GET');
+if(g.s==401){stat('Code incorrect');return}if(g.s==404||g.s==500){stat('Service de synchronisation non configuré');return}if(g.s!=200){stat('Erreur '+g.s);return}
+if(g.d.d&&g.d.v!=+localStorage.getItem('epine-sv')){try{merge(await dec(g.d.d))}catch(e){stat('Données illisibles : vérifie le code');return}}
+else if(!dirty&&g.d.v){stat('À jour');return}
+const p=await api('PUT',{base:g.d.v,d:await enc({n:S.n,j:S.j,e:S.e,qo:S.qo,x:S.x,ts:S.ts})});
+if(p.s==200){localStorage.setItem('epine-sv',p.d.v);dirty=0;localStorage.removeItem('epine-d');stat('Synchronisé à '+new Date().toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit'}));if(man===true)toast('Synchronisé ✓');return}}
+stat('Conflit, nouvel essai plus tard')}catch(e){stat('Hors ligne')}finally{busy=0}}
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState=='visible')sync()});addEventListener('online',()=>sync());setInterval(()=>{if(document.visibilityState=='visible')sync()},60000);
+r();sync();
 if('serviceWorker'in navigator)navigator.serviceWorker.register('sw.js');
 if(navigator.storage&&navigator.storage.persist)navigator.storage.persist();
 </script></body></html>
