@@ -91,7 +91,15 @@
     const tr = [['🌱', 'Premier pas', 'Renseigner tes revenus', B.c.rev > 0], ['📅', 'Semaine sereine', '1 semaine sans dépassement', ser >= 1], ['🍀', 'Mois serein', '4 semaines sereines', ser >= 4], ['🛡️', 'Semaine sobre', '1 semaine sans achat en ligne', sob >= 1], ['🌙', 'Mois d’épargne', '1 mois d’épargne tenu', sv.months >= 1], ['🐷', '100 € de côté', 'Épargne cumulée de 100 €', sv.cum >= 10000], ['💰', '500 € de côté', 'Épargne cumulée de 500 €', sv.cum >= 50000], ['🏆', '1 000 € de côté', 'Épargne cumulée de 1 000 €', sv.cum >= 100000], ['🎯', 'Objectif atteint', 'Atteindre ton objectif', gm > 0 && sv.cum >= gm]].map(([e, t, d, ok]) => ({ e, t, d, ok }));
     return { ser, sob, ep, cum: sv.cum, months: sv.months, lv, tr };
   }
-  const API = { F, addD, monday, shiftM, lisse, dispo, budget, net, state, snap, due, dayOf, paid, sched, online, fixes, repart, saved, game };
+  // date prévue d'atteinte de l'objectif d'épargne (au rythme de l'épargne mensuelle)
+  function proj(B, today) {
+    const gm = B.c.gm || 0; if (gm <= 0) return null;
+    const rem = gm - saved(B, today).cum;
+    if (rem <= 0) return { done: 1 };
+    if (!(B.c.epa > 0)) return { none: 1 };
+    return { date: addD(today, Math.ceil(rem / B.c.epa * 30.4375)), rem };
+  }
+  const API = { proj, F, addD, monday, shiftM, lisse, dispo, budget, net, state, snap, due, dayOf, paid, sched, online, fixes, repart, saved, game };
   g.BUD = API;
   if (typeof module !== 'undefined') module.exports = API;
 })(typeof window !== 'undefined' ? window : globalThis);

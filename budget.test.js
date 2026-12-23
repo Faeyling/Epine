@@ -78,4 +78,13 @@ assert.equal(B.shiftM('2026-12', 1), '2027-01'); assert.equal(B.shiftM('2026-01'
   const g2 = B.game(b, '2026-12-16'); assert.ok(g2.ep >= g.ep - 0 && g2.tr.filter(x => x.ok).length >= g.tr.filter(x => x.ok).length) }
 // sans aucune donnée : pas de NaN
 { const g = B.game({ c: { rev: 0, epa: 0, rep: 1 }, ch: [], dp: [], wk: {} }, '2026-12-16'); assert.equal(g.ep, 0); assert.equal(g.cum, 0) }
+
+
+// --- projection de l'épargne ---
+{ const b = mk(); b.mo = { '2026-10': { e: 20000 }, '2026-11': { e: 20000 } }; b.c.gm = 120000;
+  const cum = 40000 + Math.round(20000 * 16 / 31), p = B.proj(b, '2026-12-16');
+  assert.equal(p.rem, 120000 - cum); assert.equal(p.date, B.addD('2026-12-16', Math.ceil((120000 - cum) / 20000 * 30.4375)));
+  b.c.gm = 30000; assert.ok(B.proj(b, '2026-12-16').done);           // déjà atteint
+  b.c.gm = 0; assert.equal(B.proj(b, '2026-12-16'), null);          // pas d'objectif
+  b.c.gm = 120000; b.c.epa = 0; assert.ok(B.proj(b, '2026-12-16').none) } // pas d'épargne mensuelle
 console.log('budget : tous les tests passent');
