@@ -185,7 +185,7 @@ const ok=async()=>{if(await hcode(q('#lkc').value,S.lk.s)==S.lk.h)end(true);else
 const bio=async()=>{if(await bioOk())end(true)};
 q('#lkok').onclick=ok;q('#lkc').onkeydown=e=>{if(e.key=='Enter')ok()};q('#lkno').onclick=q('#lkret').onclick=()=>end(false);
 q('#lkf').onclick=async()=>{if(!bioId()){q('#lkm').textContent='Ouvre le fichier « epine-code » sur ton Drive.';return}if(await bioOk()){lkBusy=0;end(await setCode())}};
-if(bioId()){q('#lkb').onclick=bio;bio()}else q('#lkc').focus()})}
+if(bioId())q('#lkb').onclick=bio})}
 // nouveau code : la case Drive doit être cochée
 function setCode(){return new Promise(res=>{lkBusy=1;const end=v=>{lkBusy=0;unbox();res(v)};
 const d=box(`<button class="pill" id="lkret">← Retour</button><h2>${S.lk?'Nouveau code':'Choisis un code'}</h2><input class="fld" id="c1" type="password" inputmode="numeric" autocomplete="off" placeholder="Code (4 chiffres minimum)"><input class="fld" id="c2" type="password" inputmode="numeric" autocomplete="off" placeholder="Répète le code"><div class="q" style="cursor:default;border:2px solid var(--urg)"><b>Sauvegarde ton code sur ton Drive</b><br><small>Il te servira si tu l’oublies.</small><div class="bar"><button class="pill" id="drv">Sauvegarder sur Drive</button></div><label><input type="checkbox" id="cbx"> J’ai enregistré mon code sur mon Drive</label></div>${canBio()&&!bioId()?'<label><input type="checkbox" id="cbio" checked> Activer l’empreinte sur cet appareil</label>':''}<p id="lkm"></p><div class="bar"><button class="pill" id="lkok">Enregistrer</button><button class="pill" id="lkno">Annuler</button></div>`),q=x=>d.querySelector(x),m=t=>{q('#lkm').textContent=t};
@@ -462,7 +462,7 @@ if(tot)L.push(`✅ ${tot} liste${tot>1?'s':''} terminée${tot>1?'s':''}`);if(mj)
 if(ev.length){const c=k=>ev.filter(v=>v==k).length;L.push(`⚡ Énergie (${ev.length} jours notés) : ${c('g')} vert · ${c('o')} orange · ${c('r')} rouge`)}
 if(!L.length)return'';
 return `<div class="q" style="cursor:default;border:2px solid #6f9a4a;background:rgba(111,154,74,.14)"><b>🦔 Ta semaine</b>${L.map(l=>`<div>${esc(l)}</div>`).join('')}<button class="pill" style="margin-top:6px" data-a="bw_ok" data-w="${w}">Merci 🦔</button></div>`}
-const VER=30;
+const VER=31;
 async function refreshApp(){try{if('caches'in window){const k=await caches.keys();await Promise.all(k.map(x=>caches.delete(x)))}if(navigator.serviceWorker){const r=await navigator.serviceWorker.getRegistrations();await Promise.all(r.map(x=>x.unregister()))}}catch(e){}location.reload()}
 let eN=0;
 function dupNode(n,p){const id=uid(),c=JSON.parse(JSON.stringify(n));c.id=id;if(p===undefined)c.t+=' (copie)';else c.p=p;c.pin=0;delete c.u;c.it=(c.it||[]).filter(i=>!i.src).map(i=>({...i,i:uid(),d:0}));S.n.splice(S.n.indexOf(n)+1,0,c);kids(n.id).slice().forEach(k=>dupNode(k,id));return id}
