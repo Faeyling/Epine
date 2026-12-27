@@ -180,20 +180,23 @@ function box(html){let d=$('#lk');if(!d){d=document.createElement('div');d.id='l
 const unbox=()=>{const d=$('#lk');if(d)d.remove()};
 // demande le code ou l'empreinte ; répond true si c'est bien toi
 function ask(){return new Promise(res=>{if(lkBusy)return res(false);lkBusy=1;const end=v=>{lkBusy=0;unbox();res(v)};
-const d=box(`<h2>🔒 Déverrouiller</h2><input class="fld" id="lkc" type="password" inputmode="numeric" autocomplete="off" placeholder="Code"><p id="lkm"></p><div class="bar"><button class="pill" id="lkok">Valider</button>${bioId()?'<button class="pill" id="lkb">Empreinte</button>':''}<button class="pill" id="lkno">Annuler</button></div><button class="pill" id="lkf">Code oublié ?</button>`),q=x=>d.querySelector(x);
+const d=box(`<button class="pill" id="lkret">← Retour</button><h2>🔒 Déverrouiller</h2><input class="fld" id="lkc" type="password" inputmode="numeric" autocomplete="off" placeholder="Code"><p id="lkm"></p><div class="bar"><button class="pill" id="lkok">Valider</button>${bioId()?'<button class="pill" id="lkb">Empreinte</button>':''}<button class="pill" id="lkno">Annuler</button></div><button class="pill" id="lkf">Code oublié ?</button>`),q=x=>d.querySelector(x);
 const ok=async()=>{if(await hcode(q('#lkc').value,S.lk.s)==S.lk.h)end(true);else{q('#lkm').textContent='Code incorrect';q('#lkc').value=''}};
 const bio=async()=>{if(await bioOk())end(true)};
-q('#lkok').onclick=ok;q('#lkc').onkeydown=e=>{if(e.key=='Enter')ok()};q('#lkno').onclick=()=>end(false);
+q('#lkok').onclick=ok;q('#lkc').onkeydown=e=>{if(e.key=='Enter')ok()};q('#lkno').onclick=q('#lkret').onclick=()=>end(false);
 q('#lkf').onclick=async()=>{if(!bioId()){q('#lkm').textContent='Ouvre le fichier « epine-code » sur ton Drive.';return}if(await bioOk()){lkBusy=0;end(await setCode())}};
 if(bioId()){q('#lkb').onclick=bio;bio()}else q('#lkc').focus()})}
 // nouveau code : la case Drive doit être cochée
 function setCode(){return new Promise(res=>{lkBusy=1;const end=v=>{lkBusy=0;unbox();res(v)};
-const d=box(`<h2>${S.lk?'Nouveau code':'Choisis un code'}</h2><input class="fld" id="c1" type="password" inputmode="numeric" autocomplete="off" placeholder="Code (4 chiffres minimum)"><input class="fld" id="c2" type="password" inputmode="numeric" autocomplete="off" placeholder="Répète le code"><div class="q" style="cursor:default;border:2px solid var(--urg)"><b>Sauvegarde ton code sur ton Drive</b><br><small>Il te servira si tu l’oublies.</small><div class="bar"><button class="pill" id="drv">Sauvegarder sur Drive</button></div><label><input type="checkbox" id="cbx"> J’ai enregistré mon code sur mon Drive</label></div>${canBio()&&!bioId()?'<label><input type="checkbox" id="cbio" checked> Activer l’empreinte sur cet appareil</label>':''}<p id="lkm"></p><div class="bar"><button class="pill" id="lkok">Enregistrer</button><button class="pill" id="lkno">Annuler</button></div>`),q=x=>d.querySelector(x),m=t=>{q('#lkm').textContent=t};
+const d=box(`<button class="pill" id="lkret">← Retour</button><h2>${S.lk?'Nouveau code':'Choisis un code'}</h2><input class="fld" id="c1" type="password" inputmode="numeric" autocomplete="off" placeholder="Code (4 chiffres minimum)"><input class="fld" id="c2" type="password" inputmode="numeric" autocomplete="off" placeholder="Répète le code"><div class="q" style="cursor:default;border:2px solid var(--urg)"><b>Sauvegarde ton code sur ton Drive</b><br><small>Il te servira si tu l’oublies.</small><div class="bar"><button class="pill" id="drv">Sauvegarder sur Drive</button></div><label><input type="checkbox" id="cbx"> J’ai enregistré mon code sur mon Drive</label></div>${canBio()&&!bioId()?'<label><input type="checkbox" id="cbio" checked> Activer l’empreinte sur cet appareil</label>':''}<p id="lkm"></p><div class="bar"><button class="pill" id="lkok">Enregistrer</button><button class="pill" id="lkno">Annuler</button></div>`),q=x=>d.querySelector(x),m=t=>{q('#lkm').textContent=t};
 const val=()=>{const c=q('#c1').value;if(!/^\d{4,}$/.test(c))return m('4 chiffres minimum'),'';if(c!=q('#c2').value)return m('Les deux codes sont différents'),'';return c};
 q('#drv').onclick=async()=>{const c=val();if(c){m('');await share(new File(['Code de verrouillage Épine : '+c],'epine-code.txt',{type:'text/plain'}),'Fichier téléchargé : envoie-le sur Drive')}};
-q('#lkno').onclick=()=>end(false);
-q('#lkok').onclick=async()=>{const c=val();if(!c)return;if(!q('#cbx').checked)return m('Coche la case après avoir sauvegardé ton code.');if(q('#cbio')&&q('#cbio').checked)await bioAdd();const salt=b64(rnd(16));S.lk={s:salt,h:await hcode(c,salt),u:Date.now()};save();end(true)}})}
-async function toggleLock(id){const n=N(id);if(!n)return;if(n.lk){if(!await ask())return;n.lk=0}else{if(!S.lk&&!await setCode())return;n.lk=1;opened.delete(id)}sh=null;u()}
+q('#lkno').onclick=q('#lkret').onclick=()=>end(false);
+const ready=()=>{q('#lkok').style.opacity=q('#cbx').checked?1:.4};q('#cbx').onchange=()=>{m('');ready()};ready();
+q('#lkok').onclick=async()=>{const c=val();if(!c)return;if(!q('#cbx').checked)return m('Coche « J’ai enregistré mon code » pour pouvoir enregistrer.');const bio=q('#cbio')&&q('#cbio').checked;q('#lkok').disabled=true;m('Enregistrement…');
+try{const salt=b64(rnd(16));S.lk={s:salt,h:await hcode(c,salt),u:Date.now()};save()}catch(e){q('#lkok').disabled=false;return m('Impossible d’enregistrer le code sur cet appareil (la page doit être en HTTPS).')}
+end(true);toast('Code enregistré');if(bio)bioAdd()}})}
+async function toggleLock(id){const n=N(id);if(!n)return;if(n.lk){if(!await ask())return;n.lk=0}else{if(!S.lk&&!await setCode())return;n.lk=1;if(hash()==id)opened.add(id);else opened.delete(id)}sh=null;u()}
 async function unlock(id){if(!await ask())return false;locks(id).forEach(n=>opened.add(n.id));return true}
 const lockView=n=>`<div class="top"><h1>${n.e||''} ${esc(n.t)}</h1></div><div class="q" style="cursor:default;text-align:center;padding:32px"><div style="font-size:3rem">🔒</div><button class="pill" data-a="lk_open">Déverrouiller</button></div>`;
 const lockBtn=n=>{const up=locks(n.p)[0];return up&&!n.lk?`<small style="color:var(--mu)">🔒 Verrouillée par « ${esc(up.t)} »</small>`:`<button class="pill" data-a="lk_t" data-id="${n.id}">${n.lk?'🔓 Retirer le verrou':'🔒 Verrouiller'}</button>`};
@@ -294,7 +297,7 @@ $('#app').oninput=e=>{const t=e.target;if(t.dataset.a=='tbc'){grid(N(hash()))[+t
 if(t.id=='sq'){const q=nz(t.value.trim()),row=(x,sub)=>`<button class="q" style="padding:10px 14px;margin-bottom:6px" onclick="go('${x.id}')">${x.e||'📁'} ${esc(x.t)}${x.p&&N(x.p)?`<span style="color:var(--mu);font-size:.85rem"> · ${esc(N(x.p).t)}</span>`:''}${sub?`<br><span style="color:var(--mu);font-size:.85rem">${esc(sub)}</span>`:''}</button>`;let h='';if(q){const a=S.n.filter(x=>nz(x.t).includes(q)&&!locked(x.p)),b=S.n.filter(x=>!a.includes(x)&&!locked(x.id)&&(x.k=='l'||x.k=='tb')&&((x.g||[]).some(r=>r.some(v=>nz(v).includes(q)))||x.it.some(i=>nz(i.t).includes(q))||nz(x.ds||'').includes(q)));h=a.slice(0,10).map(x=>row(x)).join('')+b.slice(0,10).map(x=>{const l=x.it.find(i=>nz(i.t).includes(q));return row(x,'↳ '+String(l?l.t:(x.g||[]).flat().find(v=>nz(v).includes(q))||x.ds||'').slice(0,60))}).join('')||'<p style="color:var(--mu)">Rien trouvé</p>'}$('#res').innerHTML=h}
 if(t.id=='ja'){S.j[jd]={q:qOf(jd),a:t.value,u:Date.now()};save()}if(t.id=='sc'){S.sc=t.value;save()}};
 $('#app').onkeydown=e=>{const t=e.target;if(t.id=='cap'&&e.key=='Enter'&&t.value.trim()){inbox().it.push({i:uid(),t:t.value.trim(),k:'i',d:0,go:''});t.value='';save();toast('Noté dans « À ranger »');hq=null;r();return}if(t.id=='add'&&e.key=='Enter'&&t.value.trim()){N(hash()).it.push({i:uid(),t:t.value.trim(),k:'i',d:0,go:''});u();$('#add').focus()}};
-addEventListener('hashchange',()=>{ed=eN;eN=0;hq=null;sh=null;ps=null;if(hash()=='budget')bmo=null;r();scrollTo(0,0);if(locked(hash()))unlock(hash()).then(ok=>ok&&r())});
+addEventListener('hashchange',()=>{const k=$('#lkno');if(k)k.click();ed=eN;eN=0;hq=null;sh=null;ps=null;if(hash()=='budget')bmo=null;r();scrollTo(0,0);if(locked(hash()))unlock(hash()).then(ok=>ok&&r())});
 $('#back').onclick=()=>{const h=hash();go(h=='new'?nwp:h=='j'||h=='set'?'':(N(h)?N(h).p:''))};
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState=='visible'){if(autoReset()){save();r()}const n=N(hash());wake(!!(n&&n.k=='l'))}});
 let dg=null;
@@ -459,7 +462,7 @@ if(tot)L.push(`✅ ${tot} liste${tot>1?'s':''} terminée${tot>1?'s':''}`);if(mj)
 if(ev.length){const c=k=>ev.filter(v=>v==k).length;L.push(`⚡ Énergie (${ev.length} jours notés) : ${c('g')} vert · ${c('o')} orange · ${c('r')} rouge`)}
 if(!L.length)return'';
 return `<div class="q" style="cursor:default;border:2px solid #6f9a4a;background:rgba(111,154,74,.14)"><b>🦔 Ta semaine</b>${L.map(l=>`<div>${esc(l)}</div>`).join('')}<button class="pill" style="margin-top:6px" data-a="bw_ok" data-w="${w}">Merci 🦔</button></div>`}
-const VER=29;
+const VER=30;
 async function refreshApp(){try{if('caches'in window){const k=await caches.keys();await Promise.all(k.map(x=>caches.delete(x)))}if(navigator.serviceWorker){const r=await navigator.serviceWorker.getRegistrations();await Promise.all(r.map(x=>x.unregister()))}}catch(e){}location.reload()}
 let eN=0;
 function dupNode(n,p){const id=uid(),c=JSON.parse(JSON.stringify(n));c.id=id;if(p===undefined)c.t+=' (copie)';else c.p=p;c.pin=0;delete c.u;c.it=(c.it||[]).filter(i=>!i.src).map(i=>({...i,i:uid(),d:0}));S.n.splice(S.n.indexOf(n)+1,0,c);kids(n.id).slice().forEach(k=>dupNode(k,id));return id}
