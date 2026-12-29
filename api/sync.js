@@ -5,7 +5,14 @@ const R = async (a) => (await fetch(U, { method: 'POST', headers: { Authorizatio
 module.exports = async (req, res) => {
   res.setHeader('Cache-Control', 'no-store');
   if (!U || !T || !process.env.SYNC_KEY) return res.status(500).json({ error: 'config' });
-  if (req.headers['x-key'] !== process.env.SYNC_KEY) return res.status(401).json({ error: 'key' });
+  // 10 codes faux depuis la même adresse : bloqué 15 minutes
+  const fail = 'epine-fail:' + String(req.headers['x-real-ip'] || req.headers['x-forwarded-for'] || '').split(',')[0].trim();
+  if (+(await R(['GET', fail])).result >= 10) return res.status(429).json({ error: 'wait' });
+  if (req.headers['x-key'] !== process.env.SYNC_KEY) {
+    await R(['INCR', fail]);
+    await R(['EXPIRE', fail, 900]);
+    return res.status(401).json({ error: 'key' });
+  }
   const cur = (await R(['GET', 'epine'])).result;
   const o = cur ? JSON.parse(cur) : { v: 0, d: '' };
   if (req.method === 'GET') return res.status(200).json(o);
