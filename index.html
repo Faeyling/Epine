@@ -55,6 +55,7 @@ textarea{width:100%;min-height:36vh;border-radius:16px;border:1px solid var(--ln
 .reste b{white-space:nowrap}#toast{z-index:60!important}
 .t-rs .tr{grid-template-columns:2.4rem 1fr 5rem 1.8rem 1.8rem}.sac{display:block;margin:0 0 8px auto;font-size:.85rem}.cyt .tr{grid-template-columns:1.4fr 1fr 1fr 1fr;font-size:.85rem}.bx:not(.ca):not(.rv):not(.ep):not(.re):not(.al):not(.sa){--k:#b07cc6}
 .urg{display:flex;width:100%;text-align:left;align-items:center;gap:8px;min-height:44px;padding:2px 4px 2px 10px;margin-bottom:6px;border:2px solid var(--urg);border-radius:12px;background:rgba(123,45,59,.12);line-height:1.1;font-size:.9rem}.urg span{flex:1;min-width:0}.urg b{color:var(--urg)}.urg small{color:var(--mu)}.urg button{width:44px;height:36px;margin:0;border-radius:10px;border:1px solid var(--urg);flex:none}.urg.pl{border-color:#ee2fe0;background:none}.urg.pl b{color:inherit}.pc{grid-column:1/-1;padding:2px 6px;color:var(--mu)}
+.agi{display:inline-block;margin:0 6px 6px 0;padding:6px 10px;border:1px solid var(--ln);border-radius:14px;background:var(--card);font-size:.88rem;line-height:1.25}.agp{margin-bottom:6px;position:relative;display:inline-flex;align-items:center;justify-content:center;width:34px;height:34px;border-radius:50%;border:2px solid var(--tx);font-size:1.2rem;line-height:1;flex:none;vertical-align:middle}.agp select{position:absolute;inset:-5px;width:44px;height:44px;opacity:0;cursor:pointer;font-size:16px}.agp:focus-within{outline:3px solid #12a5f4}
 </style></head><body><div id="app"></div><div id="toast"></div><button id="back" class="fab" style="display:none" aria-label="Retour">←</button>
 <script src="budget.js"></script>
 <script>
@@ -115,7 +116,7 @@ nd('v3','Valise 3 jours','valises','l','🧳',0,20,0,VA('',3,2,1,3)),
 nd('v7','Valise 1 semaine','valises','l','🧳',0,20,0,VA('',5,3,2,7)),
 nd('v14','Valise 2 semaines','valises','l','🧳',0,20,0,VA('\n#LINGE\nPrévoir une lessive sur place',7,4,2,10))];
 
-const VER=54;
+const VER=55;
 // nouvelle version : on garde une copie des données avant de toucher à quoi que ce soit
 try{const raw=localStorage.getItem('epine');if(localStorage.getItem('epine-ver')!=String(VER)){if(raw){localStorage.setItem('epine-avant',raw);localStorage.setItem('epine-avant-date',new Date().toLocaleDateString('fr-FR'))}localStorage.setItem('epine-ver',VER)}}catch(e){}
 let S=null;try{S=JSON.parse(localStorage.getItem('epine'))}catch(e){}
@@ -608,9 +609,9 @@ let aw=null;
 function agv(n){const t=today();if(!aw)aw=BUD.monday(t);S.ag=S.ag||{};const acts=S.n.filter(x=>x.k=='l'&&desc(x,'activites')),f=(d,o)=>new Date(d+'T12:00').toLocaleDateString('fr-FR',o);
 let o=`<div class="top"><h1>${n.e||'📅'} ${esc(n.t)}</h1></div><div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:6px"><button class="sm" data-a="ag_w" data-d="-1">‹</button><b>${wlab(aw)}</b><button class="sm" data-a="ag_w" data-d="1">›</button></div>`;
 for(let i=0;i<7;i++){const d=BUD.addD(aw,i),v=(S.ag[d]&&S.ag[d].a)||[];
-o+=`<div style="display:grid;grid-template-columns:34% 1fr;gap:8px;padding:10px 8px;border-bottom:1px solid var(--ln);${d==t?'background:rgba(111,154,74,.2);border-radius:12px':''}"><div><b style="text-transform:capitalize">${f(d,{weekday:'long'})}</b><br><span style="color:var(--mu)">${f(d,{day:'numeric',month:'short'})}</span></div><div>`
-+v.map((id,k)=>{const a=N(id);return a?`<span class="pill" style="display:inline-block;margin:0 6px 6px 0"><span data-a="go" data-g="${id}">${a.e||'☑️'} ${esc(a.t)}</span> <span data-a="ag_rm" data-d="${d}" data-x="${k}" style="color:var(--mu)">✕</span></span>`:''}).join('')
-+`<select class="fld" data-a="ag_add" data-d="${d}" style="margin:0"><option value="">+ Ajouter une activité</option>${acts.map(a=>`<option value="${a.id}">${a.e||''} ${esc(a.t)}</option>`).join('')}</select></div></div>`}
+o+=`<div style="display:grid;grid-template-columns:5.5rem 1fr;gap:8px;padding:10px 8px;border-bottom:1px solid var(--ln);${d==t?'background:rgba(111,154,74,.2);border-radius:12px':''}"><div><b style="text-transform:capitalize">${f(d,{weekday:'long'})}</b><br><span style="color:var(--mu)">${f(d,{day:'numeric',month:'short'})}</span></div><div>`
++v.map((id,k)=>{const a=N(id);return a?`<span class="agi"><span data-a="go" data-g="${id}">${a.e||'☑️'} ${esc(a.t)}</span> <span data-a="ag_rm" data-d="${d}" data-x="${k}" style="color:var(--mu)">✕</span></span>`:''}).join('')
++`<span class="agp"><span aria-hidden="true">+</span><select data-a="ag_add" data-d="${d}" aria-label="Ajouter une activité"><option value="">Ajouter une activité</option>${acts.map(a=>`<option value="${a.id}">${a.e||''} ${esc(a.t)}</option>`).join('')}</select></span></div></div>`}
 if(!acts.length)o+='<p style="color:var(--mu)">Aucune activité pour le moment : crée-les dans la tuile « Activités ».</p>';
 return o}
 const mergeArr=(a,b)=>{const m=new Map(a.map(x=>[x.id,x]));b.forEach(x=>{const l=m.get(x.id);if(!l||(x.u||0)>(l.u||0))m.set(x.id,x)});return[...m.values()]};
